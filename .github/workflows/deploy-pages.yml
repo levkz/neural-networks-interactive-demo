@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - interactive-lecture
   workflow_dispatch:
 
 permissions:
@@ -19,23 +20,43 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
+      - name: Checkout main branch
         uses: actions/checkout@v4
+        with:
+          ref: main
+          path: main-app
+
+      - name: Checkout interactive-lecture branch
+        uses: actions/checkout@v4
+        with:
+          ref: interactive-lecture
+          path: lecture-app
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: lecture-app/package-lock.json
 
-      - name: Install dependencies
-        run: npm ci
+      - name: Build main demo -> /
+        working-directory: main-app
+        run: |
+          npm ci
+          npm run build
 
-      - name: Build static bundle
-        run: npm run build
+      - name: Build interactive lecture -> /lecture/
+        working-directory: lecture-app
+        run: |
+          npm ci
+          npm run build
 
-      - name: Ensure Jekyll is bypassed
-        run: touch dist/.nojekyll
+      - name: Assemble dual-branch Pages bundle
+        run: |
+          mkdir -p pages-dist/lecture
+          cp -R main-app/dist/. pages-dist/
+          cp -R lecture-app/dist/. pages-dist/lecture/
+          touch pages-dist/.nojekyll
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
@@ -43,7 +64,7 @@ jobs:
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: ./dist
+          path: ./pages-dist
 
   deploy:
     environment:
