@@ -8,6 +8,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
 } from 'lucide-vue-next'
+import IntroDemo from '@/components/demos/IntroDemo.vue'
 import MnistDemo from '@/components/demos/MnistDemo.vue'
 import AdditionDemo from '@/components/demos/AdditionDemo.vue'
 import SigmoidLossDemo from '@/components/demos/SigmoidLossDemo.vue'
@@ -17,12 +18,13 @@ import HolidayDemo from '@/components/demos/HolidayDemo.vue'
 import UiButton from '@/components/ui/UiButton.vue'
 
 const tabs = [
-  { id: 0, short: '1. Цифри (MNIST)', title: 'Розпізнавання рукописних цифр', component: MnistDemo },
-  { id: 1, short: '2. Додавання', title: 'Простий нейрон: додавання та віднімання', component: AdditionDemo },
-  { id: 2, short: '3. Сигмоїда і Loss', title: 'Сигмоїдна функція, функція втрат та Learning Rate', component: SigmoidLossDemo },
-  { id: 3, short: '4. Градієнт і Backprop', title: 'Локальні екстремуми, ∇L(W) та Backpropagation', component: GradientBackpropDemo },
-  { id: 4, short: '5. Множення', title: 'Множення двох чисел та роль сигмоїди', component: MultiplicationDemo },
-  { id: 5, short: '6. Свято ❤️', title: 'Фінальна нейронка: чи є слово «матаналіз»?', component: HolidayDemo },
+  { id: 0, short: '0. Вступ', title: 'Привітання, посилання та відео 3Blue1Brown', component: IntroDemo },
+  { id: 1, short: '1. Цифри (MNIST)', title: 'Розпізнавання рукописних цифр', component: MnistDemo },
+  { id: 2, short: '2. Додавання', title: 'Простий нейрон: додавання та віднімання', component: AdditionDemo },
+  { id: 3, short: '3. Сигмоїда і Loss', title: 'Сигмоїдна функція, функція втрат та Learning Rate', component: SigmoidLossDemo },
+  { id: 4, short: '4. Градієнт і Backprop', title: 'Локальні екстремуми, ∇L(W) та Backpropagation', component: GradientBackpropDemo },
+  { id: 5, short: '5. Множення', title: 'Множення двох чисел та роль сигмоїди', component: MultiplicationDemo },
+  { id: 6, short: '6. Свято ❤️', title: 'Фінальна нейронка: чи є слово «матаналіз»?', component: HolidayDemo },
 ] as const
 
 const activeTab = ref(0)
