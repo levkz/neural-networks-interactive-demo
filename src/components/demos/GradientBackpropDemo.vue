@@ -8,6 +8,13 @@ import UiSlider from '@/components/ui/UiSlider.vue'
 import UiBadge from '@/components/ui/UiBadge.vue'
 import MathFormula from '@/components/ui/MathFormula.vue'
 
+const props = withDefaults(
+  defineProps<{
+    section?: 'all' | 'gradient' | 'backprop'
+  }>(),
+  { section: 'all' }
+)
+
 // --- 1D Non-convex L(w) & L'(w) ---
 // L(w) = 0.12 w^4 - 0.15 w^3 - 0.9 w^2 + 0.35 w + 2.2
 // L'(w) = 0.48 w^3 - 0.45 w^2 - 1.8 w + 0.35
@@ -328,7 +335,7 @@ const bpStepsMeta = [
 <template>
   <div class="space-y-5">
     <!-- Block A: 1D Synchronized L(w) / L'(w) + 2D Contour & Gradient Field -->
-    <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
+    <div v-if="props.section !== 'backprop'" class="grid grid-cols-1 gap-4 lg:grid-cols-12">
       <!-- 1D Dual Synchronized Plot -->
       <UiCard class="p-5 lg:col-span-6 space-y-3">
         <div>
@@ -474,7 +481,7 @@ const bpStepsMeta = [
     </div>
 
     <!-- Block B: Interactive Backpropagation (Chain Rule) -->
-    <UiCard class="p-5 space-y-4">
+    <UiCard v-if="props.section !== 'gradient'" class="p-5 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-base font-semibold text-zinc-100">Зворотне поширення помилки (Backpropagation) = Chain Rule</h2>

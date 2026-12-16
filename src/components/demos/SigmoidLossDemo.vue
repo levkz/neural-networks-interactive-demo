@@ -9,6 +9,13 @@ import UiSwitch from '@/components/ui/UiSwitch.vue'
 import UiBadge from '@/components/ui/UiBadge.vue'
 import MathFormula from '@/components/ui/MathFormula.vue'
 
+const props = withDefaults(
+  defineProps<{
+    section?: 'all' | 'sigmoid' | 'loss'
+  }>(),
+  { section: 'all' }
+)
+
 // --- Block A: Sigmoid interactive plot ---
 const zVal = ref(0.8)
 const showDerivative = ref(true)
@@ -161,7 +168,7 @@ onUnmounted(pauseDescent)
 <template>
   <div class="space-y-5">
     <!-- Block A: Sigmoid + Derivation + Derivative & Antiderivative -->
-    <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
+    <div v-if="props.section !== 'loss'" class="grid grid-cols-1 gap-4 lg:grid-cols-12">
       <!-- Graph -->
       <UiCard class="p-5 lg:col-span-7 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -321,7 +328,7 @@ onUnmounted(pauseDescent)
     </div>
 
     <!-- Block B: Loss Function L(W) and Learning Rate -->
-    <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
+    <div v-if="props.section !== 'sigmoid'" class="grid grid-cols-1 gap-4 lg:grid-cols-12">
       <UiCard class="p-5 lg:col-span-5 space-y-4">
         <div>
           <h3 class="text-base font-semibold text-zinc-100">Функція втрат (Loss Function) та Learning Rate</h3>
