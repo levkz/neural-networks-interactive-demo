@@ -11,6 +11,7 @@ import {
   PanelLeftOpen,
   Trophy,
 } from 'lucide-vue-next'
+import Chapter0Intro from '@/components/lecture/chapters/Chapter0Intro.vue'
 import Chapter1Neuron from '@/components/lecture/chapters/Chapter1Neuron.vue'
 import Chapter2Activation from '@/components/lecture/chapters/Chapter2Activation.vue'
 import Chapter3Nonlinearity from '@/components/lecture/chapters/Chapter3Nonlinearity.vue'
@@ -31,17 +32,19 @@ interface ChapterDef {
 }
 
 const chapters: ChapterDef[] = [
-  { id: 0, short: '1. Нейрони та шари', title: 'Що таке нейрон і навіщо потрібні нейромережі?', minutes: 3, component: Chapter1Neuron },
-  { id: 1, short: '2. Сигмоїда σ(z)', title: 'Нелінійність та Сигмоїда', minutes: 4, component: Chapter2Activation },
-  { id: 2, short: '3. Множення чисел', title: 'Сила нелінійності: множення двох чисел', minutes: 4, component: Chapter3Nonlinearity },
-  { id: 3, short: '4. Loss та η', title: 'Функція втрат і Learning Rate', minutes: 3, component: Chapter4LossLr },
-  { id: 4, short: '5. Градієнтний спуск', title: 'Градієнтний спуск та екстремуми', minutes: 4, component: Chapter5Gradient },
-  { id: 5, short: '6. Backpropagation', title: 'Backpropagation і Chain Rule', minutes: 4, component: Chapter6Backprop },
-  { id: 6, short: '7. Цифри (MNIST)', title: 'Розпізнавання рукописних цифр', minutes: 5, component: Chapter7Mnist },
-  { id: 7, short: '8. Підсумок і Свято ❤️', title: 'Підсумок, шпаргалка і детектор свята', minutes: 3, component: Chapter8Summary },
+  { id: 0, short: '0. Вступ', title: 'Привітання, посилання та відео 3Blue1Brown', minutes: 2, component: Chapter0Intro },
+  { id: 1, short: '1. Нейрони та шари', title: 'Що таке нейрон і навіщо потрібні нейромережі?', minutes: 3, component: Chapter1Neuron },
+  { id: 2, short: '2. Сигмоїда σ(z)', title: 'Нелінійність та Сигмоїда', minutes: 4, component: Chapter2Activation },
+  { id: 3, short: '3. Множення чисел', title: 'Сила нелінійності: множення двох чисел', minutes: 4, component: Chapter3Nonlinearity },
+  { id: 4, short: '4. Loss та η', title: 'Функція втрат і Learning Rate', minutes: 3, component: Chapter4LossLr },
+  { id: 5, short: '5. Градієнтний спуск', title: 'Градієнтний спуск та екстремуми', minutes: 4, component: Chapter5Gradient },
+  { id: 6, short: '6. Backpropagation', title: 'Backpropagation і Chain Rule', minutes: 4, component: Chapter6Backprop },
+  { id: 7, short: '7. Цифри (MNIST)', title: 'Розпізнавання рукописних цифр', minutes: 5, component: Chapter7Mnist },
+  { id: 8, short: '8. Підсумок і Свято ❤️', title: 'Підсумок, шпаргалка і детектор свята', minutes: 3, component: Chapter8Summary },
 ]
 
-const STORAGE_KEY = 'nn-lecture-progress-v1'
+const TOTAL_QUIZZES = 8
+const STORAGE_KEY = 'nn-lecture-progress-v2'
 
 const activeIdx = ref(0)
 const completedIds = ref<number[]>([0])
@@ -199,7 +202,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeyDown))
           </UiBadge>
           <UiBadge variant="secondary" class="gap-1">
             <Trophy class="h-3 w-3 text-amber-400" />
-            Тести: {{ quizCorrectCount }} / {{ chapters.length }}
+            Тести: {{ quizCorrectCount }} / {{ TOTAL_QUIZZES }}
           </UiBadge>
         </div>
       </div>
