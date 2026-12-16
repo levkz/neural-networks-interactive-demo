@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { RotateCcw, Sparkles, Trash2 } from 'lucide-vue-next'
 import { forwardPass, type LayerParams } from '@/lib/nn'
+import ConfettiOverlay from '@/components/ConfettiOverlay.vue'
 import NeuralNetworkViz, { type BiasUpdatePayload, type WeightUpdatePayload } from '@/components/NeuralNetworkViz.vue'
 import UiCard from '@/components/ui/UiCard.vue'
 import UiButton from '@/components/ui/UiButton.vue'
@@ -41,6 +42,13 @@ const zVal = computed(() => forwardResult.value.preActivations[0]?.[0] ?? 0)
 const sigmoidOut = computed(() => forwardResult.value.activations[1]?.[0] ?? 0)
 const binaryOutput = computed(() => (sigmoidOut.value >= 0.5 ? 1 : 0))
 const isHoliday = computed(() => binaryOutput.value === 1)
+const confettiTrigger = ref(0)
+
+watch(isHoliday, (now, prev) => {
+  if (now && !prev) {
+    confettiTrigger.value += 1
+  }
+})
 
 const inputNodeLabels = computed(() =>
   targetChars.map((_, idx) => {
@@ -83,6 +91,7 @@ const formulaTex = computed(() => {
 
 <template>
   <div class="space-y-5">
+    <ConfettiOverlay :trigger="confettiTrigger" />
     <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
       <!-- Left: 9-letter input & letter slot visualizers -->
       <UiCard class="p-5 lg:col-span-6 space-y-4">
@@ -257,6 +266,7 @@ const formulaTex = computed(() => {
         :max-weight-scale="10"
         :show-numeric-values="true"
         :editable="true"
+        :celebrate="isHoliday"
         :weight-range="[-12, 12]"
         :bias-range="[-95, 10]"
         :edit-step="1"

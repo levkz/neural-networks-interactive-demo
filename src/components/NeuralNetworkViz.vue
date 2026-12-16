@@ -47,6 +47,7 @@ const props = withDefaults(
     weightRange?: [number, number]
     biasRange?: [number, number]
     editStep?: number
+    celebrate?: boolean
   }>(),
   {
     maxWeightScale: 1.5,
@@ -57,6 +58,7 @@ const props = withDefaults(
     weightRange: () => [-5, 5],
     biasRange: () => [-5, 5],
     editStep: 0.1,
+    celebrate: false,
   }
 )
 
@@ -85,6 +87,41 @@ type ActiveEditTarget =
 
 const activeEdit = ref<ActiveEditTarget | null>(null)
 const isScrubbing = ref(false)
+const celebrateTime = ref(0)
+let celebrateRafId: number | null = null
+let celebrateStartTs = 0
+
+function startCelebrateLoop() {
+  if (celebrateRafId !== null) return
+  celebrateStartTs = 0
+  const loop = (ts: number) => {
+    if (!props.celebrate) {
+      celebrateRafId = null
+      return
+    }
+    if (celebrateStartTs === 0) celebrateStartTs = ts
+    celebrateTime.value = (ts - celebrateStartTs) / 1000
+    celebrateRafId = window.requestAnimationFrame(loop)
+  }
+  celebrateRafId = window.requestAnimationFrame(loop)
+}
+
+function stopCelebrateLoop() {
+  if (celebrateRafId !== null) {
+    window.cancelAnimationFrame(celebrateRafId)
+    celebrateRafId = null
+  }
+  celebrateTime.value = 0
+}
+
+watch(
+  () => props.celebrate,
+  (active) => {
+    if (active) startCelebrateLoop()
+    else stopCelebrateLoop()
+  },
+  { immediate: true }
+)
 
 interface VisibleNode {
   layerIdx: number
@@ -157,17 +194,24 @@ const layerMeta = computed(() => {
     const [rMin, rMax] = props.activationRanges?.[l] ?? [0, 1]
 
     const nodes: VisibleNode[] = indices.map((nodeIdx, posIdx) => {
-      const y =
+      const baseY =
         visCount === 1
           ? PAD_TOP + usableH / 2
           : PAD_TOP + (posIdx * usableH) / (visCount - 1)
+      let nx = x
+      let ny = baseY
+      if (props.celebrate && !isScrubbing.value) {
+        const phase = nodeIdx * 0.65 + l * 1.4
+        nx += Math.sin(celebrateTime.value * 2.6 + phase) * 9
+        ny += Math.sin(celebrateTime.value * 2.6 + phase + Math.PI / 5) * 7
+      }
       const val = acts[nodeIdx] ?? 0
       const isLast = l === numLayers - 1
       return {
         layerIdx: l,
         nodeIdx,
-        x,
-        y,
+        x: nx,
+        y: ny,
         r,
         value: val,
         bias: l > 0 ? props.biases?.[l - 1]?.[nodeIdx] : undefined,
@@ -216,6 +260,10 @@ const visibleEdges = computed<VisibleEdge[]>(() => {
           t = (fi + ti) % 2 === 0 ? 0.32 : 0.66
         }
 
+        const edgeColor = props.celebrate
+          ? `hsl(${(((celebrateTime.value * 115 + fi * 34 + ti * 45 + l * 90) % 360 + 360) % 360).toFixed(1)}, 92%, 58%)`
+          : weightToColor(w, props.maxWeightScale)
+
         edges.push({
           layerIdx: l,
           fromIdx: fn.nodeIdx,
@@ -225,7 +273,7 @@ const visibleEdges = computed<VisibleEdge[]>(() => {
           x2: tn.x,
           y2: tn.y,
           weight: w,
-          color: weightToColor(w, props.maxWeightScale),
+          color: edgeColor,
           strokeWidth: 0.8 + norm * 2.6,
           labelX: fn.x + (tn.x - fn.x) * t,
           labelY: fn.y + (tn.y - fn.y) * t,
@@ -516,6 +564,7 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
+  stopCelebrateLoop()
   document.removeEventListener('pointerdown', onDocumentPointerDown)
   document.removeEventListener('keydown', onDocumentKeyDown)
 })
